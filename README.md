@@ -104,31 +104,7 @@ node pc\send.js http://192.168.1.50:8989 --code K7M2 "D:\电影\测试.mp4"
 
 ---
 
-## 三、和成熟项目的关系（为什么不用现成的）
-
-| 方案 | 优点 | 对「老 Android 5.1.1 电视 + 遥控器」的短板 | LumaLink 的做法 |
-| --- | --- | --- | --- |
-| **LocalSend** | 跨平台、开源、体验成熟 | 双端都要装 App；界面为触屏设计，电视遥控器很难操作；v1.17.0 是最后支持 Android 5/6 的版本（新版本已放弃老系统） | 电视端原生 APK 专为方向键/确定键/菜单键设计；手机电脑零安装 |
-| **SFTTV（Send Files to TV）** | Android TV 生态里较成熟，1.3.4 支持到 Android 5.0 | 电视和手机两端都要装 App，且发送时要在手机上反复点选；收完文件后打开/安装路径依赖系统文件管理器 | 电视端一个 APK 即可收；手机用浏览器就发；收到的列表可直接遥控器打开/安装/删除 |
-| **SMB 共享** | 电脑/电视系统级支持，传大文件稳 | 要开共享、配账号，老电视常无自带 SMB 客户端，跨网段/防火墙麻烦 | 纯 HTTP，浏览器和 APK 都能当客户端，零配置 |
-| **网页接收类** | 对遥控器最友好 | 通常只有单向上传（手机 → 电视），电脑端能力弱 | 同一套协议双向：上传 + 列表 + 下载（含 Range）+ 删除；电脑还能当接收站 |
-
----
-
-## 四、关于 `addyosmani/agent-skills`：适合这个项目吗？
-
-**结论：适合作为「开发流程」借鉴，不是传输协议/组件库。**
-
-- 该仓库是面向 AI 编码 Agent 的工程方法论技能包（26 个 skill：`spec-driven-development`、`planning-and-task-breakdown`、`incremental-implementation`、`test-driven-development`、`security-and-hardening` 等），不含任何现成的文件传输代码。
-- 本项目的实际用法：
-  1. 按 `spec-driven-development` 先写 `SPEC.md`（目标 / 技术栈 / 命令 / 目录结构 / 代码风格 / 测试 / 边界 / 成功标准 / Out of Scope），把 64 GB 上限、文件名清洗规则、连接码鉴权、Android 5.1.1 约束、安全边界先定死，再动手；
-  2. 按 `incremental-implementation` 做垂直切片：传输核心（Java）→ JVM 入口 + 接口测试 → Node 镜像实现 → 网页端 → 浏览器 E2E → Android 壳层 → 模拟器冒烟，每一片都「实现 → 测试 → 验证」再进下一片；
-  3. 测试先行：同一套 `tests/test_server.py` 同时打 Java 核心（PC 上跑的 JVM 版）、Node 服务、模拟器里 APK 的内置服务，保证两份实现协议逐条一致。
-- 不适合的部分：它不是传输框架，不能替代自己写 HTTP 核心、二维码、UI；`security-and-hardening` 这份原文抓取失败未读，安全实践（鉴权、路径清洗、防目录穿越、`nosniff`、`no-store`）是按通用 Web 安全常识做的。
-
----
-
-## 五、目录结构
+## 三、目录结构
 
 ```
 tv-app/                  Android 电视端（无 Gradle，纯 Java 7 + android.* Framework）
@@ -158,7 +134,7 @@ SPEC.md                  规格说明        tasks/todo.md  任务清单
 
 ---
 
-## 六、重新构建与测试
+## 四、重新构建与测试
 
 环境：Windows + PowerShell 7 + JDK 21（`D:\rea\jdk21\jdk-21.0.13.1+2`）+ Android SDK（`D:\AndroidStudioSDK`，build-tools 36.0.0、platforms/android-35）+ Node.js 24（`D:\nodejs\node.exe`）+ Python 3。
 
@@ -211,7 +187,7 @@ D:\nodejs\node.exe tests\browser_test.js
 
 ---
 
-## 七、常见问题（FAQ）
+## 五、常见问题（FAQ）
 
 - **手机打不开电视给的地址？**
   1. 确认电视和手机连的是同一个路由器（电视插网线、手机连同一路由器的 Wi-Fi 也可以）；
@@ -225,8 +201,7 @@ D:\nodejs\node.exe tests\browser_test.js
 
 ---
 
-## 八、致谢与许可
+## 六、致谢与许可
 
 - 二维码编码/解码：[ZXing](https://github.com/zxing/zxing) core 3.5.3（Apache-2.0），仅作为 `tv-app/libs/zxing-core-3.5.3.jar` 打包进 TV 端，未修改。
-- 开发方法论参考：[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)（spec-driven-development、incremental-implementation 等流程思路，未拷贝其代码）。
 - 本项目自身代码由本次任务生成，可自由使用和修改。

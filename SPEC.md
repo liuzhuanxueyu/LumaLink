@@ -1,6 +1,6 @@
 # Spec: LumaLink（TV Transfer）— V1.0
 
-> 按 addyosmani/agent-skills 的 `spec-driven-development` 模板编写：先写清目标、边界与可验证的验收标准，再进入实现。
+> 先写清目标、边界与可验证的验收标准，再进入实现。
 
 ## Objective
 
